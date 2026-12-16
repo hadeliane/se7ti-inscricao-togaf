@@ -64,7 +64,7 @@ export function createHandler({ allowedOrigins, notify }) {
       } catch (error) {
         const reason = /^[A-Z][A-Z0-9_]{0,39}$/.test(error?.code || "") ? error.code : null;
         const smtpStatus = Number.isInteger(error?.responseCode) ? error.responseCode : null;
-        return json({ success: false, code: "EMAIL_SEND_FAILED", ...(reason ? { reason } : {}), ...(smtpStatus ? { smtpStatus } : {}), ...(reason === "ESOCKET" && error.socketReason ? { socketReason: error.socketReason } : {}) }, 502);
+        return json({ success: false, code: "EMAIL_SEND_FAILED", ...(reason ? { reason } : {}), ...(smtpStatus ? { smtpStatus } : {}), ...(["ESOCKET", "ECONNECTION", "ETLS"].includes(reason) && error.socketReason ? { socketReason: error.socketReason } : {}) }, 502);
       }
       return json({ success: true });
     } catch { return json({ success: false, code: "SERVICE_UNAVAILABLE" }, 503); }
