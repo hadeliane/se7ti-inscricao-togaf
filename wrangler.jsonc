@@ -1,0 +1,10 @@
+{
+  "name": "se7ti-inscricao-togaf",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://curso-togaf.se7ti.com.br"
+  }
+}
