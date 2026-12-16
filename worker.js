@@ -7,8 +7,10 @@ export async function sendSmtpEmail(content, env, transportFactory) {
     try { createTransport = (await import("nodemailer")).default.createTransport; }
     catch { throw Object.assign(new Error("SMTP library unavailable"), { code: "SMTP_LIBRARY_UNAVAILABLE" }); }
   }
+  const port = Number(env.SMTP_PORT || 2525);
+  if (![465, 587, 2525].includes(port)) throw Object.assign(new Error("Invalid SMTP port"), { code: "SMTP_NOT_CONFIGURED" });
   const transport = createTransport({
-    host: "smtp-relay.brevo.com", port: 465, secure: true,
+    host: "smtp-relay.brevo.com", port, secure: port === 465, requireTLS: true,
     auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
     connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
     logger: false, debug: false,
