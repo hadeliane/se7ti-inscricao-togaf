@@ -25,6 +25,11 @@ export async function sendSmtpEmail(content, env, transportFactory) {
     });
     if (!result.accepted?.some(address => String(address).toLowerCase() === "info@se7ti.com.br") || !result.messageId) throw Object.assign(new Error("Email not accepted"), { code: "SMTP_NOT_ACCEPTED" });
     return result.messageId;
+  } catch (error) {
+    if (error?.code === "ESOCKET") {
+      error.socketReason = String(error.message || "").replaceAll(env.SMTP_PASSWORD, "[redacted]").replaceAll(env.SMTP_USER, "[redacted]").replace(/[^\s<>]+@[^\s<>]+/g, "[redacted]").slice(0, 240);
+    }
+    throw error;
   } finally { transport.close(); }
 }
 
