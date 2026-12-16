@@ -3,6 +3,9 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-16",
   "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": false },
   "vars": {
     "ALLOWED_ORIGINS": "https://curso-togaf.se7ti.com.br"
