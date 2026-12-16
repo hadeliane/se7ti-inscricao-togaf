@@ -1,8 +1,12 @@
 import { createHandler } from "./handler.js";
 
 export async function sendSmtpEmail(content, env, transportFactory) {
-  if (!env.SMTP_USER || !env.SMTP_PASSWORD || !env.EMAIL_FROM) throw new Error("Email service not configured");
-  const createTransport = transportFactory || (await import("nodemailer")).default.createTransport;
+  if (!env.SMTP_USER || !env.SMTP_PASSWORD || !env.EMAIL_FROM) throw Object.assign(new Error("Email service not configured"), { code: "SMTP_NOT_CONFIGURED" });
+  let createTransport = transportFactory;
+  if (!createTransport) {
+    try { createTransport = (await import("nodemailer")).default.createTransport; }
+    catch { throw Object.assign(new Error("SMTP library unavailable"), { code: "SMTP_LIBRARY_UNAVAILABLE" }); }
+  }
   const transport = createTransport({
     host: "smtp-relay.brevo.com", port: 465, secure: true,
     auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
@@ -19,7 +23,7 @@ export async function sendSmtpEmail(content, env, transportFactory) {
       html: content.html,
       headers: { "X-Mailin-Tag": "hotsite_curso_togaf" }
     });
-    if (!result.accepted?.some(address => String(address).toLowerCase() === "info@se7ti.com.br") || !result.messageId) throw new Error("Email not accepted");
+    if (!result.accepted?.some(address => String(address).toLowerCase() === "info@se7ti.com.br") || !result.messageId) throw Object.assign(new Error("Email not accepted"), { code: "SMTP_NOT_ACCEPTED" });
     return result.messageId;
   } finally { transport.close(); }
 }

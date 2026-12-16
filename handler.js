@@ -61,9 +61,12 @@ export function createHandler({ allowedOrigins, notify }) {
       try {
         const messageId = await notify(buildEmail(interest));
         if (typeof messageId !== "string" || !messageId) throw new Error("Email not accepted");
-      } catch { return json({ success: false, code: "EMAIL_SEND_FAILED" }, 502); }
+      } catch (error) {
+        const reason = /^[A-Z][A-Z0-9_]{0,39}$/.test(error?.code || "") ? error.code : null;
+        const smtpStatus = Number.isInteger(error?.responseCode) ? error.responseCode : null;
+        return json({ success: false, code: "EMAIL_SEND_FAILED", ...(reason ? { reason } : {}), ...(smtpStatus ? { smtpStatus } : {}) }, 502);
+      }
       return json({ success: true });
     } catch { return json({ success: false, code: "SERVICE_UNAVAILABLE" }, 503); }
   };
 }
-
