@@ -1,0 +1,9 @@
+{
+  "name": "se7ti-inscricao-togaf-email",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "nodemailer": "10.6.7"
+  }
+}
